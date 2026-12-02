@@ -1,15 +1,15 @@
 import type { PostSummary } from './home.js';
-import { renderLayout, escapeHtml, type LayoutInput } from './layout.js';
+import { escapeHtml, renderLayout, type LayoutInput } from './layout.js';
 
 export function renderTagPage(
   tag: string,
   posts: PostSummary[],
   canonicalUrl: string,
 ): string {
-  const title = `${escapeHtml(tag)} 태그의 글`;
-  const description = `${escapeHtml(tag)} 관련 글 목록입니다.`;
+  const title = `${tag} 태그의 글`;
+  const description = `${tag} 관련 글 목록입니다.`;
   const content = `
-    <h1>${title}</h1>
+    <h1>${escapeHtml(title)}</h1>
       <ul>
         ${posts
           .map(

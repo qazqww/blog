@@ -1,4 +1,4 @@
-import { renderLayout, escapeHtml, type LayoutInput } from './layout.js';
+import { escapeHtml, renderLayout, type LayoutInput } from './layout.js';
 
 export interface PostSummary {
   title: string;
@@ -14,8 +14,8 @@ export function renderHomePage(
   const introduce = 'Welcome!';
   const description = '블로그의 홈 페이지입니다.';
   const contentList = `
-    <h1>${title}</h1>
-    <p>${introduce}</p>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(introduce)}</p>
     <ul>
         ${posts
           .map(
