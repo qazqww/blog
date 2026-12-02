@@ -1,4 +1,4 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PostError } from '../common/error.js';
 import { renderHomePage } from '../templates/home.js';
@@ -45,6 +45,8 @@ async function main(): Promise<void> {
   if (errors.length > 0) {
     throw errors;
   }
+
+  await rm('dist', { recursive: true, force: true });
 
   const renderedPosts = parsedPosts.map((post) => ({
     ...post,
