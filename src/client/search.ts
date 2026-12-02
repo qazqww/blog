@@ -14,7 +14,7 @@ try {
     searchResult instanceof HTMLUListElement
   ) {
     searchInput.disabled = false;
-    searchInput?.addEventListener('input', (e) => {
+    searchInput.addEventListener('input', (e) => {
       const searchedEntries = filterSearchEntries(
         searchEntries,
         searchInput.value,
@@ -40,7 +40,7 @@ try {
   }
 }
 
-export async function loadSearchEntries(): Promise<SearchEntry[]> {
+async function loadSearchEntries(): Promise<SearchEntry[]> {
   const response = await fetch('search-index.json');
   if (!response.ok) {
     throw new Error('Search Entry Error.');
@@ -54,7 +54,7 @@ export async function loadSearchEntries(): Promise<SearchEntry[]> {
   return data;
 }
 
-export function renderSearchResults(ul: HTMLElement, entries: SearchEntry[]) {
+function renderSearchResults(ul: HTMLElement, entries: SearchEntry[]) {
   ul.replaceChildren();
   for (const entry of entries) {
     const li = document.createElement('li');

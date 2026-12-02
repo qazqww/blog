@@ -1,4 +1,3 @@
-import type { ParsedPost } from '../generator/parser.js';
 import { escapeHtml, renderLayout, type LayoutInput } from './layout.js';
 
 export interface PostPageInput {
@@ -9,8 +8,6 @@ export interface PostPageInput {
   description: string;
   canonicalUrl: string;
 }
-
-export type BuildPost = ParsedPost & { postPath: string };
 
 export function renderPostPage(post: PostPageInput): string {
   const rootPath = '../../';

@@ -16,7 +16,7 @@ export function renderTagPage(
           .map(
             (post) =>
               `<li><a href="${escapeHtml(rootPath + post.url)}">${escapeHtml(post.title)}</a>
-                <span><time>${escapeHtml(post.date)}</time></span></li>`,
+                <span><time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time></span></li>`,
           )
           .join('\n')}
       </ul>
