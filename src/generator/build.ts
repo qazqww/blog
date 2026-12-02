@@ -2,10 +2,10 @@ import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PostError } from '../common/error.js';
 import { renderHomePage } from '../templates/home.js';
-import { renderPostPage } from '../templates/post.js';
+import { renderPostPage, type BuildPost } from '../templates/post.js';
 import { renderTagPage } from '../templates/tag.js';
 import { loadPosts } from './loader.js';
-import { parsePost, type ParsedPost } from './parser.js';
+import { parsePost } from './parser.js';
 import { sortPosts } from './posts.js';
 import { renderMarkdown } from './renderer.js';
 import { getPostPath } from './route.js';
@@ -17,9 +17,9 @@ import { groupPostsByTag } from './tags.js';
 async function main(): Promise<void> {
   const errors: string[] = [];
   const posts = await loadPosts('./content/posts');
-  const parsedPosts: ParsedPost[] = [];
+  const parsedPosts: BuildPost[] = [];
   for (const post of posts) {
-    let postPath = '';
+    let postPath: string | undefined;
     try {
       postPath = getPostPath(post.filePath);
     } catch (error) {
@@ -31,8 +31,9 @@ async function main(): Promise<void> {
     }
     try {
       const parsedPost = parsePost(post);
-      parsedPost.postPath = postPath;
-      parsedPosts.push(parsedPost);
+      if (postPath !== undefined) {
+        parsedPosts.push({ ...parsedPost, postPath });
+      }
     } catch (error) {
       if (error instanceof PostError) {
         errors.push(error.message);

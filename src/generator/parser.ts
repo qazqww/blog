@@ -3,7 +3,6 @@ import { PostError } from '../common/error.js';
 import type { PostSource } from './loader.js';
 
 export interface ParsedPost {
-  postPath: string;
   filePath: string;
   title: string;
   date: string;
@@ -70,7 +69,6 @@ export function parsePost(source: PostSource): ParsedPost {
   ];
 
   return {
-    postPath: '',
     filePath: source.filePath,
     title: metadata.title,
     date: metadata.date,
