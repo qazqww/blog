@@ -81,6 +81,7 @@ export function renderSearchResults(ul: HTMLElement, entries: SearchEntry[]) {
 }
 
 function isSearchEntryArray(value: unknown): value is SearchEntry[] {
+  // post Url 형식이 바뀌면 추가로 수정해야 할 부분
   const pattern = /^posts\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html$/;
   if (!Array.isArray(value)) {
     return false;

@@ -1,7 +1,7 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePost } from '../src/generator/parser.js';
+import { test } from 'node:test';
 import { PostError } from '../src/common/error.js';
+import { parsePost } from '../src/generator/parser.js';
 
 test('제목과 날짜만 있는 글을 읽는다', () => {
   const source = {
@@ -81,7 +81,7 @@ test('설명이 string이 아닐 경우 에러', () => {
   });
 });
 
-test('PostError 발생 확인', () => {
+test('제목이나 날짜가 잘못될 시 PostError가 발생한다', () => {
   const titleErrorSource = {
     filePath: 'example.md',
     content: "---\ntitle: ''\ndate: '2026-01-02'\ndescription: 123\n---\n본문",

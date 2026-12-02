@@ -1,4 +1,4 @@
-interface PostSortType {
+export interface PostSortType {
   date: string;
   url: string;
 }
