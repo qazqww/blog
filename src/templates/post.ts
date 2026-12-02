@@ -10,6 +10,7 @@ export interface PostPageInput {
 }
 
 export function renderPostPage(post: PostPageInput): string {
+  const rootPath = '../../';
   const articleHtml = `
     <article>
         <h1>${escapeHtml(post.title)}</h1>
@@ -20,24 +21,21 @@ export function renderPostPage(post: PostPageInput): string {
         ${
           post.tags.length > 0
             ? `<ul class="tags">
-          ${post.tags.map((tag) => `<li><a href="${escapeHtml('../../tags/' + tag + '/index.html')}">${escapeHtml(tag)}</a></li>`).join('\n')}
+          ${post.tags.map((tag) => `<li><a href="${escapeHtml(`${rootPath}tags/${tag}/index.html`)}">${escapeHtml(tag)}</a></li>`).join('\n')}
         </ul>`
             : ''
         }
         ${post.body}
     </article>
-    <a href="../../index.html">글 목록으로</a>
+    <a href="${escapeHtml(`${rootPath}index.html`)}">글 목록으로</a>
     `;
-  const stylesheet = '../../assets/main.css';
-  const favicon = '../../favicon.ico';
 
   const postLayout: LayoutInput = {
     title: post.title,
     content: articleHtml,
-    stylesheet,
     canonicalUrl: post.canonicalUrl,
     description: post.description,
-    favicon,
+    rootPath,
   };
 
   return renderLayout(postLayout);

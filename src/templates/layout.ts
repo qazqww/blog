@@ -1,10 +1,9 @@
 export interface LayoutInput {
   title: string;
   content: string;
-  stylesheet: string;
   canonicalUrl: string;
   description?: string;
-  favicon: string;
+  rootPath: string;
 }
 
 export function renderLayout(input: LayoutInput): string {
@@ -18,8 +17,8 @@ export function renderLayout(input: LayoutInput): string {
             ? `<meta name="description" content="${escapeHtml(input.description)}" />`
             : ''
         }
-        <link rel="icon" href="${escapeHtml(input.favicon)}" />
-        <link rel="stylesheet" href="${escapeHtml(input.stylesheet)}" />
+        <link rel="icon" href="${escapeHtml(`${input.rootPath}favicon.ico`)}" />
+        <link rel="stylesheet" href="${escapeHtml(`${input.rootPath}assets/main.css`)}" />
         <link rel="canonical" href="${escapeHtml(input.canonicalUrl)}" />
         <title>${escapeHtml(input.title)}</title>
     </head>

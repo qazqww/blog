@@ -6,6 +6,7 @@ export function renderTagPage(
   posts: PostSummary[],
   canonicalUrl: string,
 ): string {
+  const rootPath = '../../';
   const title = `${tag} 태그의 글`;
   const description = `${tag} 관련 글 목록입니다.`;
   const content = `
@@ -14,23 +15,20 @@ export function renderTagPage(
         ${posts
           .map(
             (post) =>
-              `<li><a href="${escapeHtml('../../' + post.url)}">${escapeHtml(post.title)}</a>
+              `<li><a href="${escapeHtml(rootPath + post.url)}">${escapeHtml(post.title)}</a>
                 <span><time>${escapeHtml(post.date)}</time></span></li>`,
           )
           .join('\n')}
       </ul>
-      <a href="${escapeHtml('../../index.html')}">홈으로</a>
+      <a href="${escapeHtml(`${rootPath}index.html`)}">홈으로</a>
     `;
-  const stylesheet = '../../assets/main.css';
-  const favicon = '../../favicon.ico';
 
   const tagLayout: LayoutInput = {
     title,
     content,
-    stylesheet,
     canonicalUrl,
     description,
-    favicon,
+    rootPath,
   };
 
   return renderLayout(tagLayout);

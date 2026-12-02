@@ -10,6 +10,7 @@ export function renderHomePage(
   posts: PostSummary[],
   canonicalUrl: string,
 ): string {
+  const rootPath = '';
   const title = 'Blog Title';
   const introduce = 'Welcome!';
   const description = '블로그의 홈 페이지입니다.';
@@ -38,16 +39,13 @@ export function renderHomePage(
     <noscript>검색 기능에는 Javascript가 필요합니다. 아래 글 목록은 이용할 수 있습니다.</noscript>
     <script type="module" src="assets/client/search.js"></script>
     `;
-  const stylesheet = 'assets/main.css';
-  const favicon = 'favicon.ico';
 
   const homepageLayout: LayoutInput = {
     title,
     content: contentList,
-    stylesheet,
     canonicalUrl,
     description,
-    favicon,
+    rootPath,
   };
 
   return renderLayout(homepageLayout);
