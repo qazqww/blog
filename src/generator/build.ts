@@ -2,6 +2,8 @@ import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PostError } from '../common/error.js';
 import { renderHomePage } from '../templates/home.js';
+import { getTagPath } from '../templates/layout.js';
+import type { PostSummary } from '../templates/post-list.js';
 import { renderPostPage } from '../templates/post.js';
 import { renderTagPage } from '../templates/tag.js';
 import { loadPosts } from './loader.js';
@@ -12,7 +14,7 @@ import { getPostPath } from './route.js';
 import { createSearchIndex } from './search-index.js';
 import { toAbsoluteUrl } from './site-url.js';
 import { createSitemap, type SitemapEntry } from './sitemap.js';
-import { groupPostsByTag } from './tags.js';
+import { createTagCounts, groupPostsByTag } from './tags.js';
 
 async function main(): Promise<void> {
   const errors: string[] = [];
@@ -57,10 +59,12 @@ async function main(): Promise<void> {
     throw new Error('No posts found in the content/posts directory.');
   }
 
-  const summaryPosts = [];
+  const tagCounts = createTagCounts(groupPostsByTag(parsedPosts));
+
+  const summaryPosts: PostSummary[] = [];
   for (const post of renderedPosts) {
     const canonicalUrl = toAbsoluteUrl(post.postPath);
-    const postHtml = renderPostPage({ ...post, canonicalUrl });
+    const postHtml = renderPostPage({ ...post, canonicalUrl }, tagCounts);
     const outputPath = path.join('dist', post.postPath);
 
     await mkdir(path.dirname(outputPath), { recursive: true });
@@ -71,6 +75,7 @@ async function main(): Promise<void> {
       title: post.title,
       date: post.date,
       url: post.postPath,
+      description: post.description,
       tags: post.tags,
     });
   }
@@ -78,7 +83,11 @@ async function main(): Promise<void> {
   sortPosts(summaryPosts);
   const homePath = 'index.html';
   const homeCanonicalUrl = toAbsoluteUrl(homePath);
-  const homepageHtml = renderHomePage(summaryPosts, homeCanonicalUrl);
+  const homepageHtml = renderHomePage(
+    summaryPosts,
+    homeCanonicalUrl,
+    tagCounts,
+  );
   await writeFile('dist/index.html', homepageHtml, 'utf-8');
   console.log('Homepage generated at dist/index.html');
 
@@ -104,9 +113,9 @@ async function main(): Promise<void> {
     const outputDirectory = path.join('dist', 'tags', tag);
     await mkdir(outputDirectory, { recursive: true });
     const outputPath = path.join(outputDirectory, 'index.html');
-    const tagPath = `tags/${tag}/index.html`;
+    const tagPath = getTagPath(tag);
     const tagCanonicalUrl = toAbsoluteUrl(tagPath);
-    const tagPageHtml = renderTagPage(tag, posts, tagCanonicalUrl);
+    const tagPageHtml = renderTagPage(tag, posts, tagCanonicalUrl, tagCounts);
     await writeFile(outputPath, tagPageHtml, 'utf-8');
     console.log(`Tag page for ${tag} generated at ${outputPath}`);
 

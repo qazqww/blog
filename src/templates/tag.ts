@@ -1,26 +1,27 @@
-import type { PostSummary } from './home.js';
-import { escapeHtml, renderLayout, type LayoutInput } from './layout.js';
+import {
+  escapeHtml,
+  getTagPath,
+  renderLayout,
+  type LayoutInput,
+  type TagCount,
+} from './layout.js';
+import { renderPostList, type PostSummary } from './post-list.js';
 
 export function renderTagPage(
   tag: string,
   posts: PostSummary[],
   canonicalUrl: string,
+  tags: TagCount[],
 ): string {
   const rootPath = '../../';
   const title = `${tag} 태그의 글`;
   const description = `${tag} 관련 글 목록입니다.`;
   const content = `
-    <h1>${escapeHtml(title)}</h1>
-      <ul>
-        ${posts
-          .map(
-            (post) =>
-              `<li><a href="${escapeHtml(rootPath + post.url)}">${escapeHtml(post.title)}</a>
-                <span><time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time></span></li>`,
-          )
-          .join('\n')}
-      </ul>
-      <a href="${escapeHtml(`${rootPath}index.html`)}">홈으로</a>
+    <section class="box" aria-labelledby="list-heading">
+      <h1 id="list-heading" class="box-title">${escapeHtml(title)} <span class="count">(${posts.length})</span></h1>
+      ${renderPostList(posts, rootPath)}
+    </section>
+    <p class="back-link"><a href="${escapeHtml(`${rootPath}index.html`)}">← 전체 글</a></p>
     `;
 
   const tagLayout: LayoutInput = {
@@ -29,6 +30,8 @@ export function renderTagPage(
     canonicalUrl,
     description,
     rootPath,
+    tags,
+    currentPath: getTagPath(tag),
   };
 
   return renderLayout(tagLayout);

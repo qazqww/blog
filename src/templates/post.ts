@@ -1,4 +1,11 @@
-import { escapeHtml, renderLayout, type LayoutInput } from './layout.js';
+import {
+  escapeHtml,
+  formatDate,
+  renderLayout,
+  type LayoutInput,
+  type TagCount,
+} from './layout.js';
+import { renderTagLinks } from './post-list.js';
 
 export interface PostPageInput {
   title: string;
@@ -7,27 +14,26 @@ export interface PostPageInput {
   tags: string[];
   description: string;
   canonicalUrl: string;
+  postPath: string;
 }
 
-export function renderPostPage(post: PostPageInput): string {
+export function renderPostPage(post: PostPageInput, tags: TagCount[]): string {
   const rootPath = '../../';
+  const tagLinks = renderTagLinks(post.tags, rootPath);
   const articleHtml = `
-    <article>
-        <h1>${escapeHtml(post.title)}</h1>
-        <p>
-            <time datetime="${escapeHtml(post.date)}">
-            ${escapeHtml(post.date)}</time>
-        </p>
-        ${
-          post.tags.length > 0
-            ? `<ul class="tags">
-          ${post.tags.map((tag) => `<li><a href="${escapeHtml(`${rootPath}tags/${tag}/index.html`)}">${escapeHtml(tag)}</a></li>`).join('\n')}
-        </ul>`
-            : ''
-        }
-        ${post.body}
+    <article class="box post">
+        <header class="post-header">
+            <h1 class="post-title">${escapeHtml(post.title)}</h1>
+            <div class="post-meta">
+                <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time>
+            </div>
+        </header>
+        <div class="post-body">
+            ${post.body}
+        </div>
+        ${tagLinks !== '' ? `<footer class="post-footer">${tagLinks}</footer>` : ''}
     </article>
-    <a href="${escapeHtml(`${rootPath}index.html`)}">글 목록으로</a>
+    <p class="back-link"><a href="${escapeHtml(`${rootPath}index.html`)}">← 글 목록으로</a></p>
     `;
 
   const postLayout: LayoutInput = {
@@ -36,6 +42,8 @@ export function renderPostPage(post: PostPageInput): string {
     canonicalUrl: post.canonicalUrl,
     description: post.description,
     rootPath,
+    tags,
+    currentPath: post.postPath,
   };
 
   return renderLayout(postLayout);

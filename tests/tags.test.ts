@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupPostsByTag } from '../src/generator/tags.js';
+import { createTagCounts, groupPostsByTag } from '../src/generator/tags.js';
 
 const tagPostJava1 = { url: 'a', tags: ['java'] };
 const tagPostJava2 = { url: 'b', tags: ['java'] };
@@ -34,4 +34,17 @@ test('태그가 없으면 어느 항목에도 들어가지 않는다', () => {
   const result = groupPostsByTag([tagPostNone]);
   //   const result = groupsPostsByTag([tagPostJava1]);
   assert.equal(result.size, 0);
+});
+
+test('태그별 글 수는 많은 순, 같으면 태그 이름 순으로 정렬된다', () => {
+  const postsByTag = new Map([
+    ['jvm', [{}]],
+    ['java', [{}, {}, {}]],
+    ['gc', [{}]],
+  ]);
+  assert.deepEqual(createTagCounts(postsByTag), [
+    { tag: 'java', count: 3 },
+    { tag: 'gc', count: 1 },
+    { tag: 'jvm', count: 1 },
+  ]);
 });
