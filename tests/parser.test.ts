@@ -3,14 +3,15 @@ import { test } from 'node:test';
 import { PostError } from '../src/common/error.js';
 import { parsePost } from '../src/generator/parser.js';
 
-test('제목과 날짜만 있는 글을 읽는다', () => {
+test('제목, 날짜, 카테고리만 있는 글을 읽는다', () => {
   const source = {
     filePath: 'example.md',
-    content: "---\ntitle: 예시\ndate: '2026-01-02'\n---\n본문",
+    content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\n---\n본문",
   };
   const post = parsePost(source);
   assert.equal(post.title, '예시');
   assert.equal(post.date, '2026-01-02');
+  assert.equal(post.category, 'game');
   assert.deepEqual(post.tags, []);
   assert.equal(post.description, '');
   assert.equal(post.body, '본문');
@@ -36,7 +37,7 @@ test('제목이 없거나 비어있을 경우 에러', () => {
 test('설명과 태그에서 처음과 끝의 공백을 자르며 태그의 대문자는 소문자로 처리한다', () => {
   const source = {
     filePath: 'example.md',
-    content: `---\ntitle: 예시\ndate: '2026-01-02'
+    content: `---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev
 tags: ['Java', 'java', '   javascript ', 'JavaScript']
 description: '  이것은 설명입니다   '
 ---\n본문`,
@@ -93,4 +94,24 @@ test('제목이나 날짜가 잘못될 시 PostError가 발생한다', () => {
 
   assert.throws(() => parsePost(titleErrorSource), PostError);
   assert.throws(() => parsePost(dateErrorSource), PostError);
+});
+
+test('카테고리가 없거나 정해진 값이 아니면 에러', () => {
+  const noCategory = {
+    filePath: 'example.md',
+    content: "---\ntitle: 예시\ndate: '2026-01-02'\n---\n본문",
+  };
+  const unknownCategory = {
+    filePath: 'example.md',
+    content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: music\n---\n본문",
+  };
+  const wrongCase = {
+    filePath: 'example.md',
+    content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: Dev\n---\n본문",
+  };
+  for (const source of [noCategory, unknownCategory, wrongCase]) {
+    assert.throws(() => parsePost(source), {
+      message: `Missing or invalid category in front matter of post: ${source.filePath}`,
+    });
+  }
 });

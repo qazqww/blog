@@ -1,6 +1,6 @@
+import { getTagPath } from '../shared/post-format.js';
 import {
   escapeHtml,
-  getTagPath,
   renderLayout,
   type LayoutInput,
   type TagCount,
@@ -15,7 +15,7 @@ export function renderTagPage(
 ): string {
   const rootPath = '../../';
   const title = `${tag} 태그의 글`;
-  const description = `${tag} 관련 글 목록입니다.`;
+  const description = `${tag} 관련 글`;
   const content = `
     <section class="box" aria-labelledby="list-heading">
       <h1 id="list-heading" class="box-title">${escapeHtml(title)} <span class="count">(${posts.length})</span></h1>

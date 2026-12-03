@@ -1,4 +1,5 @@
-import { siteConfig } from '../config.js';
+import { categories, siteConfig, type Category } from '../config.js';
+import { getTagPath } from '../shared/post-format.js';
 
 export interface TagCount {
   tag: string;
@@ -11,21 +12,21 @@ export interface LayoutInput {
   canonicalUrl: string;
   description?: string;
   rootPath: string;
-  // 사이드바와 상단 메뉴에 표시할 태그 목록 (글 수 내림차순)
   tags: TagCount[];
-  // 현재 페이지의 사이트 루트 기준 경로. 상단 메뉴에서 현재 위치를 표시한다.
   currentPath: string;
+  scripts?: string[];
 }
 
-const NAV_TAG_LIMIT = 4;
+export const SEARCH_PATH = 'search/index.html';
 
 export function renderLayout(input: LayoutInput): string {
   const root = input.rootPath;
   const navItems = [
     { label: '전체 글', path: 'index.html' },
-    ...input.tags
-      .slice(0, NAV_TAG_LIMIT)
-      .map((item) => ({ label: item.tag, path: getTagPath(item.tag) })),
+    ...categories.map((category) => ({
+      label: category.label,
+      path: getCategoryPath(category.category),
+    })),
   ];
 
   return `<!doctype html>
@@ -48,6 +49,7 @@ export function renderLayout(input: LayoutInput): string {
             <div class="site-header-inner">
                 <a class="site-title" href="${escapeHtml(`${root}index.html`)}">${escapeHtml(siteConfig.title)}</a>
             </div>
+            <div class="site-nav-bar">
             <nav class="site-nav" aria-label="주요 메뉴">
                 <ul>
                     ${navItems
@@ -62,6 +64,17 @@ export function renderLayout(input: LayoutInput): string {
                       .join('\n')}
                 </ul>
             </nav>
+            <form class="site-search" role="search" action="${escapeHtml(`${root}${SEARCH_PATH}`)}" method="get">
+                <label for="search-input" class="visually-hidden">글 검색</label>
+                <input id="search-input" type="search" name="query" placeholder="제목 또는 태그" autocomplete="off">
+                <button type="submit" aria-label="검색">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+                        <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </form>
+            </div>
         </header>
         <div class="page">
             <main class="content">
@@ -81,22 +94,14 @@ export function renderLayout(input: LayoutInput): string {
                 </section>
             </aside>
         </div>
+        ${input.scripts?.map((src) => `<script type="module" src="${escapeHtml(root + src)}"></script>`).join('\n') ?? ''}
     </body>
     </html>
     `;
 }
 
-export function getTagPath(tag: string): string {
-  return `tags/${tag}/index.html`;
-}
-
-// '2023-05-17' → '2023. 5. 17.'
-export function formatDate(date: string): string {
-  const [year, month, day] = date.split('-');
-  if (year === undefined || month === undefined || day === undefined) {
-    return date;
-  }
-  return `${year}. ${Number(month)}. ${Number(day)}.`;
+export function getCategoryPath(category: Category): string {
+  return `categories/${category}/index.html`;
 }
 
 export function escapeHtml(value: string): string {

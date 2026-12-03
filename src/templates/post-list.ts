@@ -1,4 +1,5 @@
-import { escapeHtml, formatDate, getTagPath } from './layout.js';
+import { formatDate, getTagPath } from '../shared/post-format.js';
+import { escapeHtml } from './layout.js';
 
 export interface PostSummary {
   title: string;

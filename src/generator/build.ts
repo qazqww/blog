@@ -1,10 +1,14 @@
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PostError } from '../common/error.js';
+import { categories, type Category } from '../config.js';
+import { getTagPath } from '../shared/post-format.js';
+import { renderCategoryPage } from '../templates/category.js';
 import { renderHomePage } from '../templates/home.js';
-import { getTagPath } from '../templates/layout.js';
+import { getCategoryPath, SEARCH_PATH } from '../templates/layout.js';
 import type { PostSummary } from '../templates/post-list.js';
 import { renderPostPage } from '../templates/post.js';
+import { renderSearchPage } from '../templates/search.js';
 import { renderTagPage } from '../templates/tag.js';
 import { loadPosts } from './loader.js';
 import { parsePost } from './parser.js';
@@ -62,6 +66,9 @@ async function main(): Promise<void> {
   const tagCounts = createTagCounts(groupPostsByTag(parsedPosts));
 
   const summaryPosts: PostSummary[] = [];
+  const postsByCategory = new Map<Category, PostSummary[]>(
+    categories.map((category) => [category.category, []]),
+  );
   for (const post of renderedPosts) {
     const canonicalUrl = toAbsoluteUrl(post.postPath);
     const postHtml = renderPostPage({ ...post, canonicalUrl }, tagCounts);
@@ -71,13 +78,15 @@ async function main(): Promise<void> {
     await writeFile(outputPath, postHtml, 'utf-8');
     console.log(`Post page generated at ${outputPath}`);
 
-    summaryPosts.push({
+    const summary: PostSummary = {
       title: post.title,
       date: post.date,
       url: post.postPath,
       description: post.description,
       tags: post.tags,
-    });
+    };
+    summaryPosts.push(summary);
+    postsByCategory.get(post.category)?.push(summary);
   }
 
   sortPosts(summaryPosts);
@@ -108,6 +117,32 @@ async function main(): Promise<void> {
     });
   }
 
+  for (const category of categories) {
+    const posts = postsByCategory.get(category.category) ?? [];
+    sortPosts(posts);
+    const categoryPath = getCategoryPath(category.category);
+    const outputPath = path.join('dist', categoryPath);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    const categoryPageHtml = renderCategoryPage(
+      category,
+      posts,
+      toAbsoluteUrl(categoryPath),
+      tagCounts,
+    );
+    await writeFile(outputPath, categoryPageHtml, 'utf-8');
+    console.log(
+      `Category page for ${category.category} generated at ${outputPath}`,
+    );
+
+    const categoryEntry: SitemapEntry = {
+      path: categoryPath,
+    };
+    if (posts[0] !== undefined) {
+      categoryEntry.lastmod = posts[0].date;
+    }
+    sitemapEntries.push(categoryEntry);
+  }
+
   const postsByTag = groupPostsByTag(summaryPosts);
   for (const [tag, posts] of postsByTag.entries()) {
     const outputDirectory = path.join('dist', 'tags', tag);
@@ -127,6 +162,15 @@ async function main(): Promise<void> {
     }
     sitemapEntries.push(tagEntry);
   }
+
+  const searchOutputPath = path.join('dist', SEARCH_PATH);
+  await mkdir(path.dirname(searchOutputPath), { recursive: true });
+  await writeFile(
+    searchOutputPath,
+    renderSearchPage(toAbsoluteUrl(SEARCH_PATH), tagCounts),
+    'utf-8',
+  );
+  console.log(`Search page generated at ${searchOutputPath}`);
 
   await mkdir('dist/assets', { recursive: true });
   await copyFile('src/styles/main.css', 'dist/assets/main.css');

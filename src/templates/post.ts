@@ -1,10 +1,10 @@
 import {
   escapeHtml,
-  formatDate,
   renderLayout,
   type LayoutInput,
   type TagCount,
 } from './layout.js';
+import { formatDate } from '../shared/post-format.js';
 import { renderTagLinks } from './post-list.js';
 
 export interface PostPageInput {

@@ -1,11 +1,13 @@
 import matter from 'gray-matter';
 import { PostError } from '../common/error.js';
+import { categories, type Category } from '../config.js';
 import type { PostSource } from './loader.js';
 
 export interface ParsedPost {
   filePath: string;
   title: string;
   date: string;
+  category: Category;
   body: string;
   tags: string[];
   description: string;
@@ -68,10 +70,17 @@ export function parsePost(source: PostSource): ParsedPost {
     ...new Set(tags.map((tag) => tag.trim().toLowerCase())),
   ];
 
+  if (!('category' in metadata) || !isCategory(metadata.category)) {
+    throw new PostError(
+      'Missing or invalid category in front matter of post: ' + source.filePath,
+    );
+  }
+
   return {
     filePath: source.filePath,
     title: metadata.title,
     date: metadata.date,
+    category: metadata.category,
     body: result.content,
     tags: uniqueTags,
     description,
@@ -84,4 +93,8 @@ function isValidDate(dateString: string): boolean {
   }
   const date = new Date(dateString);
   return !isNaN(date.getTime()) && date.toISOString().startsWith(dateString);
+}
+
+function isCategory(value: unknown): value is Category {
+  return categories.some((category) => category.category === value);
 }
