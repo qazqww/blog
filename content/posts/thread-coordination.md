@@ -1,6 +1,7 @@
 ---
 title: 'Java 멀티 스레딩 - 3. 스레드 조정'
 date: '2023-01-06'
+category: dev
 description: '스레드의 종료, 설정 등 제어하는 방법을 알아본다.'
 tags:
   - java

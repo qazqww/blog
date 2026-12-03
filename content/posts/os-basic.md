@@ -1,6 +1,7 @@
 ---
 title: 'Java 멀티 스레딩 - 1. 운영체제 기초'
 date: '2022-12-22'
+category: dev
 description: 'Java 멀티스레딩을 공부하기 전, 운영체제가 프로세스와 스레드를 다루는 방식에 대해 간략히 정리해보는 포스트이다.'
 tags:
   - java

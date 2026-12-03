@@ -1,6 +1,7 @@
 ---
 title: 'JVM 그리고 GC'
 date: '2023-05-17'
+category: dev
 description: 'Java 프로그램이 JVM 위에서 구체적으로 어떻게 동작하는지 알아본다.'
 tags:
   - java
