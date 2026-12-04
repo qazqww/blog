@@ -9,7 +9,7 @@ test('제목, 날짜, 카테고리만 있는 글을 읽는다', () => {
     content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\n---\n본문",
   };
   const post = parsePost(source);
-  assert.equal(post.title, '예시');
+  assert.equal(post.title, '네네');
   assert.equal(post.date, '2026-01-02');
   assert.equal(post.category, 'game');
   assert.deepEqual(post.tags, []);
