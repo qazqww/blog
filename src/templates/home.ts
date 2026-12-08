@@ -1,11 +1,11 @@
 import { siteConfig } from '../config.js';
-import { renderLayout, type LayoutInput, type TagCount } from './layout.js';
+import { renderLayout, type LayoutInput, type SidebarData } from './layout.js';
 import { renderPostList, type PostSummary } from './post-list.js';
 
 export function renderHomePage(
   posts: PostSummary[],
   canonicalUrl: string,
-  tags: TagCount[],
+  sidebar: SidebarData,
 ): string {
   const rootPath = '';
   const description = '블로그의 홈 페이지입니다.';
@@ -22,7 +22,7 @@ export function renderHomePage(
     canonicalUrl,
     description,
     rootPath,
-    tags,
+    sidebar,
     currentPath: 'index.html',
   };
 

@@ -8,6 +8,7 @@ export interface ParsedPost {
   title: string;
   date: string;
   category: Category;
+  subcategory: string;
   body: string;
   tags: string[];
   description: string;
@@ -76,11 +77,22 @@ export function parsePost(source: PostSource): ParsedPost {
     );
   }
 
+  if (
+    !('subcategory' in metadata) ||
+    !isSubcategoryOf(metadata.category, metadata.subcategory)
+  ) {
+    throw new PostError(
+      'Missing or invalid subcategory in front matter of post: ' +
+        source.filePath,
+    );
+  }
+
   return {
     filePath: source.filePath,
     title: metadata.title,
     date: metadata.date,
     category: metadata.category,
+    subcategory: metadata.subcategory,
     body: result.content,
     tags: uniqueTags,
     description,
@@ -97,4 +109,12 @@ function isValidDate(dateString: string): boolean {
 
 function isCategory(value: unknown): value is Category {
   return categories.some((category) => category.category === value);
+}
+
+function isSubcategoryOf(category: Category, value: unknown): value is string {
+  const info = categories.find((item) => item.category === category);
+  return (
+    info !== undefined &&
+    info.subcategories.some((item) => item.subcategory === value)
+  );
 }

@@ -6,13 +6,30 @@ export interface TagCount {
   count: number;
 }
 
+export interface SubcategoryCount {
+  subcategory: string;
+  label: string;
+  count: number;
+}
+
+export interface CategoryCount {
+  category: Category;
+  label: string;
+  subcategories: SubcategoryCount[];
+}
+
+export interface SidebarData {
+  categories: CategoryCount[];
+  tags: TagCount[];
+}
+
 export interface LayoutInput {
   title: string;
   content: string;
   canonicalUrl: string;
   description?: string;
   rootPath: string;
-  tags: TagCount[];
+  sidebar: SidebarData;
   currentPath: string;
   scripts?: string[];
 }
@@ -80,14 +97,15 @@ export function renderLayout(input: LayoutInput): string {
             <main class="content">
                 ${input.content}
             </main>
-            <aside class="sidebar" aria-labelledby="sidebar-tags-heading">
-                <section class="box">
+            <aside class="sidebar" aria-label="카테고리와 태그">
+                ${renderCategoryMenu(input)}
+                <section class="box" aria-labelledby="sidebar-tags-heading">
                     <h2 id="sidebar-tags-heading" class="box-title">태그</h2>
-                    <ul class="tag-counts">
-                        ${input.tags
+                    <ul class="sidebar-tags">
+                        ${input.sidebar.tags
                           .map(
                             (item) =>
-                              `<li><a href="${escapeHtml(root + getTagPath(item.tag))}"><span>${escapeHtml(item.tag)}</span><span class="count">(${item.count})</span></a></li>`,
+                              `<li><a href="${escapeHtml(root + getTagPath(item.tag))}">${escapeHtml(item.tag)}</a></li>`,
                           )
                           .join('\n')}
                     </ul>
@@ -98,6 +116,48 @@ export function renderLayout(input: LayoutInput): string {
     </body>
     </html>
     `;
+}
+
+function renderCategoryMenu(input: LayoutInput): string {
+  const root = input.rootPath;
+  const currentAttr = (path: string): string =>
+    path === input.currentPath ? ' aria-current="page"' : '';
+
+  return `<section class="box" aria-labelledby="sidebar-categories-heading">
+                    <h2 id="sidebar-categories-heading" class="box-title">카테고리</h2>
+                    <ul class="category-menu">
+                        ${input.sidebar.categories
+                          .map((item) => {
+                            const categoryPath = getCategoryPath(item.category);
+                            const total = item.subcategories.reduce(
+                              (sum, sub) => sum + sub.count,
+                              0,
+                            );
+                            return `<li>
+                            <a class="category-group" href="${escapeHtml(root + categoryPath)}"${currentAttr(categoryPath)}><span>${escapeHtml(item.label)}</span><span class="count">(${total})</span></a>
+                            <ul class="subcategory-counts">
+                                ${item.subcategories
+                                  .map((sub) => {
+                                    const subPath = getSubcategoryPath(
+                                      item.category,
+                                      sub.subcategory,
+                                    );
+                                    return `<li><a href="${escapeHtml(root + subPath)}"${currentAttr(subPath)}><span>${escapeHtml(sub.label)}</span><span class="count">(${sub.count})</span></a></li>`;
+                                  })
+                                  .join('\n')}
+                            </ul>
+                        </li>`;
+                          })
+                          .join('\n')}
+                    </ul>
+                </section>`;
+}
+
+export function getSubcategoryPath(
+  category: Category,
+  subcategory: string,
+): string {
+  return `categories/${category}/${subcategory}/index.html`;
 }
 
 export function getCategoryPath(category: Category): string {

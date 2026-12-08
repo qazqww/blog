@@ -5,11 +5,17 @@ import { categories, type Category } from '../config.js';
 import { getTagPath } from '../shared/post-format.js';
 import { renderCategoryPage } from '../templates/category.js';
 import { renderHomePage } from '../templates/home.js';
-import { getCategoryPath, SEARCH_PATH } from '../templates/layout.js';
+import {
+  getCategoryPath,
+  getSubcategoryPath,
+  SEARCH_PATH,
+  type SidebarData,
+} from '../templates/layout.js';
 import type { PostSummary } from '../templates/post-list.js';
 import { renderPostPage } from '../templates/post.js';
 import { renderSearchPage } from '../templates/search.js';
 import { renderTagPage } from '../templates/tag.js';
+import { createCategoryCounts } from './categories.js';
 import { loadPosts } from './loader.js';
 import { parsePost } from './parser.js';
 import { sortPosts, type BuildPost } from './posts.js';
@@ -63,15 +69,19 @@ async function main(): Promise<void> {
     throw new Error('No posts found in the content/posts directory.');
   }
 
-  const tagCounts = createTagCounts(groupPostsByTag(parsedPosts));
+  const sidebar: SidebarData = {
+    categories: createCategoryCounts(parsedPosts),
+    tags: createTagCounts(groupPostsByTag(parsedPosts)),
+  };
 
   const summaryPosts: PostSummary[] = [];
   const postsByCategory = new Map<Category, PostSummary[]>(
     categories.map((category) => [category.category, []]),
   );
+  const postsBySubcategory = new Map<string, PostSummary[]>();
   for (const post of renderedPosts) {
     const canonicalUrl = toAbsoluteUrl(post.postPath);
-    const postHtml = renderPostPage({ ...post, canonicalUrl }, tagCounts);
+    const postHtml = renderPostPage({ ...post, canonicalUrl }, sidebar);
     const outputPath = path.join('dist', post.postPath);
 
     await mkdir(path.dirname(outputPath), { recursive: true });
@@ -87,16 +97,19 @@ async function main(): Promise<void> {
     };
     summaryPosts.push(summary);
     postsByCategory.get(post.category)?.push(summary);
+    const subcategoryKey = `${post.category}/${post.subcategory}`;
+    const subcategoryPosts = postsBySubcategory.get(subcategoryKey);
+    if (subcategoryPosts === undefined) {
+      postsBySubcategory.set(subcategoryKey, [summary]);
+    } else {
+      subcategoryPosts.push(summary);
+    }
   }
 
   sortPosts(summaryPosts);
   const homePath = 'index.html';
   const homeCanonicalUrl = toAbsoluteUrl(homePath);
-  const homepageHtml = renderHomePage(
-    summaryPosts,
-    homeCanonicalUrl,
-    tagCounts,
-  );
+  const homepageHtml = renderHomePage(summaryPosts, homeCanonicalUrl, sidebar);
   await writeFile('dist/index.html', homepageHtml, 'utf-8');
   console.log('Homepage generated at dist/index.html');
 
@@ -127,7 +140,7 @@ async function main(): Promise<void> {
       category,
       posts,
       toAbsoluteUrl(categoryPath),
-      tagCounts,
+      sidebar,
     );
     await writeFile(outputPath, categoryPageHtml, 'utf-8');
     console.log(
@@ -141,6 +154,35 @@ async function main(): Promise<void> {
       categoryEntry.lastmod = posts[0].date;
     }
     sitemapEntries.push(categoryEntry);
+
+    for (const subcategory of category.subcategories) {
+      const subPosts =
+        postsBySubcategory.get(
+          `${category.category}/${subcategory.subcategory}`,
+        ) ?? [];
+      sortPosts(subPosts);
+      const subPath = getSubcategoryPath(
+        category.category,
+        subcategory.subcategory,
+      );
+      const subOutputPath = path.join('dist', subPath);
+      await mkdir(path.dirname(subOutputPath), { recursive: true });
+      const subPageHtml = renderCategoryPage(
+        category,
+        subPosts,
+        toAbsoluteUrl(subPath),
+        sidebar,
+        subcategory,
+      );
+      await writeFile(subOutputPath, subPageHtml, 'utf-8');
+      console.log(`Subcategory page generated at ${subOutputPath}`);
+
+      const subEntry: SitemapEntry = { path: subPath };
+      if (subPosts[0] !== undefined) {
+        subEntry.lastmod = subPosts[0].date;
+      }
+      sitemapEntries.push(subEntry);
+    }
   }
 
   const postsByTag = groupPostsByTag(summaryPosts);
@@ -150,7 +192,7 @@ async function main(): Promise<void> {
     const outputPath = path.join(outputDirectory, 'index.html');
     const tagPath = getTagPath(tag);
     const tagCanonicalUrl = toAbsoluteUrl(tagPath);
-    const tagPageHtml = renderTagPage(tag, posts, tagCanonicalUrl, tagCounts);
+    const tagPageHtml = renderTagPage(tag, posts, tagCanonicalUrl, sidebar);
     await writeFile(outputPath, tagPageHtml, 'utf-8');
     console.log(`Tag page for ${tag} generated at ${outputPath}`);
 
@@ -167,7 +209,7 @@ async function main(): Promise<void> {
   await mkdir(path.dirname(searchOutputPath), { recursive: true });
   await writeFile(
     searchOutputPath,
-    renderSearchPage(toAbsoluteUrl(SEARCH_PATH), tagCounts),
+    renderSearchPage(toAbsoluteUrl(SEARCH_PATH), sidebar),
     'utf-8',
   );
   console.log(`Search page generated at ${searchOutputPath}`);

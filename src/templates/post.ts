@@ -2,7 +2,7 @@ import {
   escapeHtml,
   renderLayout,
   type LayoutInput,
-  type TagCount,
+  type SidebarData,
 } from './layout.js';
 import { formatDate } from '../shared/post-format.js';
 import { renderTagLinks } from './post-list.js';
@@ -17,7 +17,10 @@ export interface PostPageInput {
   postPath: string;
 }
 
-export function renderPostPage(post: PostPageInput, tags: TagCount[]): string {
+export function renderPostPage(
+  post: PostPageInput,
+  sidebar: SidebarData,
+): string {
   const rootPath = '../../';
   const tagLinks = renderTagLinks(post.tags, rootPath);
   const articleHtml = `
@@ -42,7 +45,7 @@ export function renderPostPage(post: PostPageInput, tags: TagCount[]): string {
     canonicalUrl: post.canonicalUrl,
     description: post.description,
     rootPath,
-    tags,
+    sidebar,
     currentPath: post.postPath,
   };
 

@@ -2,12 +2,12 @@ import {
   renderLayout,
   SEARCH_PATH,
   type LayoutInput,
-  type TagCount,
+  type SidebarData,
 } from './layout.js';
 
 export function renderSearchPage(
   canonicalUrl: string,
-  tags: TagCount[],
+  sidebar: SidebarData,
 ): string {
   const rootPath = '../';
   const content = `
@@ -25,7 +25,7 @@ export function renderSearchPage(
     canonicalUrl,
     description: '블로그 글 검색 결과 페이지',
     rootPath,
-    tags,
+    sidebar,
     currentPath: SEARCH_PATH,
     scripts: ['assets/client/search.js'],
   };

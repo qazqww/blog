@@ -2,6 +2,7 @@
 title: 'Java 멀티 스레딩 - 2. 스레드 생성'
 date: '2023-01-04'
 category: dev
+subcategory: java
 description: '스레드를 생성하는 방법과 기본적인 스레드 명령어를 알아본다.'
 tags:
   - java

@@ -3,15 +3,17 @@ import { test } from 'node:test';
 import { PostError } from '../src/common/error.js';
 import { parsePost } from '../src/generator/parser.js';
 
-test('제목, 날짜, 카테고리만 있는 글을 읽는다', () => {
+test('제목, 날짜, 카테고리, 소분류만 있는 글을 읽는다', () => {
   const source = {
     filePath: 'example.md',
-    content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\n---\n본문",
+    content:
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\nsubcategory: steam\n---\n본문",
   };
   const post = parsePost(source);
   assert.equal(post.title, '예시');
   assert.equal(post.date, '2026-01-02');
   assert.equal(post.category, 'game');
+  assert.equal(post.subcategory, 'steam');
   assert.deepEqual(post.tags, []);
   assert.equal(post.description, '');
   assert.equal(post.body, '본문');
@@ -38,6 +40,7 @@ test('설명과 태그에서 처음과 끝의 공백을 자르며 태그의 대�
   const source = {
     filePath: 'example.md',
     content: `---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev
+subcategory: java
 tags: ['Java', 'java', '   javascript ', 'JavaScript']
 description: '  이것은 설명입니다   '
 ---\n본문`,
@@ -112,6 +115,23 @@ test('카테고리가 없거나 정해진 값이 아니면 에러', () => {
   for (const source of [noCategory, unknownCategory, wrongCase]) {
     assert.throws(() => parsePost(source), {
       message: `Missing or invalid category in front matter of post: ${source.filePath}`,
+    });
+  }
+});
+
+test('소분류가 없거나 대분류에 속하지 않으면 에러', () => {
+  const noSubcategory = {
+    filePath: 'example.md',
+    content: "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\n---\n본문",
+  };
+  const otherCategory = {
+    filePath: 'example.md',
+    content:
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: steam\n---\n본문",
+  };
+  for (const source of [noSubcategory, otherCategory]) {
+    assert.throws(() => parsePost(source), {
+      message: `Missing or invalid subcategory in front matter of post: ${source.filePath}`,
     });
   }
 });

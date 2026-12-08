@@ -287,21 +287,59 @@ img {
   font-size: 0.875rem;
 }
 
-/* ===== 사이드바 태그 ===== */
-.tag-counts {
+.sidebar-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 0.875rem;
+}
+
+.sidebar-tags li:not(:last-child)::after {
+  content: ',';
+  color: var(--color-subtle);
+}
+
+.category-menu {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.875rem;
+  gap: 14px;
 }
 
-.tag-counts a {
+.category-group {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.subcategory-counts {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  padding-left: 12px;
+  border-left: 2px solid var(--color-divider);
+}
+
+.subcategory-counts a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.category-menu a[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: 700;
 }
 
 /* ===== 글 본문 ===== */

@@ -3,7 +3,7 @@ import {
   escapeHtml,
   renderLayout,
   type LayoutInput,
-  type TagCount,
+  type SidebarData,
 } from './layout.js';
 import { renderPostList, type PostSummary } from './post-list.js';
 
@@ -11,7 +11,7 @@ export function renderTagPage(
   tag: string,
   posts: PostSummary[],
   canonicalUrl: string,
-  tags: TagCount[],
+  sidebar: SidebarData,
 ): string {
   const rootPath = '../../';
   const title = `${tag} 태그의 글`;
@@ -30,7 +30,7 @@ export function renderTagPage(
     canonicalUrl,
     description,
     rootPath,
-    tags,
+    sidebar,
     currentPath: getTagPath(tag),
   };
 
