@@ -1,5 +1,19 @@
+import { basename, dirname } from 'node:path';
+import { PostError } from '../common/error.js';
 import { categories, type Category } from '../config.js';
 import type { CategoryCount } from '../templates/layout.js';
+
+export function checkCategoryFolder(
+  filePath: string,
+  category: Category,
+): void {
+  const folder = basename(dirname(filePath));
+  if (folder !== category) {
+    throw new PostError(
+      `Post must be in the "${category}" folder (found "${folder}"): ${filePath}`,
+    );
+  }
+}
 
 export function createCategoryCounts(
   posts: { category: Category; subcategory: string }[],

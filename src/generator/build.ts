@@ -15,7 +15,7 @@ import type { PostSummary } from '../templates/post-list.js';
 import { renderPostPage } from '../templates/post.js';
 import { renderSearchPage } from '../templates/search.js';
 import { renderTagPage } from '../templates/tag.js';
-import { createCategoryCounts } from './categories.js';
+import { checkCategoryFolder, createCategoryCounts } from './categories.js';
 import { loadPosts } from './loader.js';
 import { parsePost } from './parser.js';
 import { sortPosts, type BuildPost } from './posts.js';
@@ -43,6 +43,7 @@ async function main(): Promise<void> {
     }
     try {
       const parsedPost = parsePost(post);
+      checkCategoryFolder(parsedPost.filePath, parsedPost.category);
       if (postPath !== undefined) {
         parsedPosts.push({ ...parsedPost, postPath });
       }
@@ -52,6 +53,18 @@ async function main(): Promise<void> {
       } else {
         throw error;
       }
+    }
+  }
+
+  const seenPaths = new Map<string, string>();
+  for (const post of parsedPosts) {
+    const firstFile = seenPaths.get(post.postPath);
+    if (firstFile !== undefined) {
+      errors.push(
+        `Duplicate post path ${post.postPath}: ${firstFile}, ${post.filePath}`,
+      );
+    } else {
+      seenPaths.set(post.postPath, post.filePath);
     }
   }
 
