@@ -1,4 +1,4 @@
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PostError } from '../common/error.js';
 import { categories, type Category } from '../config.js';
@@ -229,7 +229,7 @@ async function main(): Promise<void> {
 
   await mkdir('dist/assets', { recursive: true });
   await copyFile('src/styles/main.css', 'dist/assets/main.css');
-  await copyFile('public/favicon.ico', 'dist/favicon.ico');
+  await cp('public', 'dist', { recursive: true });
 
   const searchIndex = createSearchIndex(parsedPosts);
   const searchJson = JSON.stringify(searchIndex, null, 2);

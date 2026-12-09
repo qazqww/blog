@@ -7,15 +7,15 @@ test('제목, 날짜, 카테고리, 소분류만 있는 글을 읽는다', () =>
   const source = {
     filePath: 'example.md',
     content:
-      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\nsubcategory: steam\n---\n본문",
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: game\nsubcategory: pc\n---\n본문",
   };
   const post = parsePost(source);
   assert.equal(post.title, '예시');
   assert.equal(post.date, '2026-01-02');
   assert.equal(post.category, 'game');
-  assert.equal(post.subcategory, 'steam');
+  assert.equal(post.subcategory, 'pc');
   assert.deepEqual(post.tags, []);
-  assert.equal(post.description, '');
+  assert.equal(post.description, '본문');
   assert.equal(post.body, '본문');
 });
 
@@ -127,7 +127,7 @@ test('소분류가 없거나 대분류에 속하지 않으면 에러', () => {
   const otherCategory = {
     filePath: 'example.md',
     content:
-      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: steam\n---\n본문",
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: pc\n---\n본문",
   };
   for (const source of [noSubcategory, otherCategory]) {
     assert.throws(() => parsePost(source), {

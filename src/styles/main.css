@@ -247,10 +247,15 @@ img {
 }
 
 .post-item-desc {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
   color: var(--color-muted);
   font-size: 0.875rem;
   line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .post-meta {

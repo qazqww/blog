@@ -2,6 +2,7 @@ import matter from 'gray-matter';
 import { PostError } from '../common/error.js';
 import { categories, type Category } from '../config.js';
 import type { PostSource } from './loader.js';
+import { createSummary } from './renderer.js';
 
 export interface ParsedPost {
   filePath: string;
@@ -48,6 +49,9 @@ export function parsePost(source: PostSource): ParsedPost {
     );
   } else {
     description = metadata.description.trim();
+  }
+  if (description === '') {
+    description = createSummary(result.content);
   }
 
   const tags = 'tags' in metadata ? metadata.tags : [];
