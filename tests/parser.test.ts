@@ -135,3 +135,45 @@ test('소분류가 없거나 대분류에 속하지 않으면 에러', () => {
     });
   }
 });
+
+test('한글 태그를 허용하고 자모로 분리된 입력도 같은 태그로 합친다', () => {
+  const decomposed = '스레드'.normalize('NFD');
+  const source = {
+    filePath: 'example.md',
+    content: `---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: java
+tags: ['스레드', '${decomposed}', '멀티-스레드', 'java8']\n---\n본문`,
+  };
+  assert.deepEqual(parsePost(source).tags, ['스레드', '멀티-스레드', 'java8']);
+});
+
+test('공백이나 허용하지 않는 문자가 든 태그는 에러', () => {
+  for (const tag of ['멀티 스레드', 'ㅅㄹㄷ', 'c++', '-자바']) {
+    const source = {
+      filePath: 'example.md',
+      content: `---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: java\ntags: ['${tag}']\n---\n본문`,
+    };
+    assert.throws(() => parsePost(source), {
+      message: `Missing or invalid tags in front matter of post: ${source.filePath}`,
+    });
+  }
+});
+
+test('tags 값이 비어 있으면 빈 배열로 읽는다', () => {
+  const source = {
+    filePath: 'example.md',
+    content:
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: java\ntags:\n---\n본문",
+  };
+  assert.deepEqual(parsePost(source).tags, []);
+});
+
+test('tags가 배열이 아니면 에러', () => {
+  const source = {
+    filePath: 'example.md',
+    content:
+      "---\ntitle: 예시\ndate: '2026-01-02'\ncategory: dev\nsubcategory: java\ntags: java\n---\n본문",
+  };
+  assert.throws(() => parsePost(source), {
+    message: `Missing or invalid tags in front matter of post: ${source.filePath}`,
+  });
+});

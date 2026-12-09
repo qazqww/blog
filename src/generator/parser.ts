@@ -15,6 +15,13 @@ export interface ParsedPost {
   description: string;
 }
 
+const TAG_PATTERN = /^[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)*$/;
+
+// NFC: 한글을 자모로 쪼개 저장한 입력(NFD)도 완성형 글자로 합쳐 같은 태그로 본다.
+function normalizeTag(tag: string): string {
+  return tag.trim().toLowerCase().normalize('NFC');
+}
+
 export function parsePost(source: PostSource): ParsedPost {
   const result = matter(source.content);
   const metadata: unknown = result.data;
@@ -54,16 +61,12 @@ export function parsePost(source: PostSource): ParsedPost {
     description = createSummary(result.content);
   }
 
-  const tags = 'tags' in metadata ? metadata.tags : [];
+  const tags =
+    'tags' in metadata && metadata.tags !== null ? metadata.tags : [];
   if (
     !Array.isArray(tags) ||
     !tags.every(
-      (tag) =>
-        typeof tag === 'string' &&
-        tag
-          .trim()
-          .toLowerCase()
-          .match(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      (tag) => typeof tag === 'string' && TAG_PATTERN.test(normalizeTag(tag)),
     )
   ) {
     throw new PostError(
@@ -72,7 +75,7 @@ export function parsePost(source: PostSource): ParsedPost {
   }
 
   const uniqueTags: string[] = [
-    ...new Set(tags.map((tag) => tag.trim().toLowerCase())),
+    ...new Set(tags.map((tag: string) => normalizeTag(tag))),
   ];
 
   if (!('category' in metadata) || !isCategory(metadata.category)) {
