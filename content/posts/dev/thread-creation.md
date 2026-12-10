@@ -9,11 +9,14 @@ tags:
   - thread
 ---
 
-### *
+### \*
+
 스레드를 생성하는 방법과 기본적인 스레드 명령어를 알아본다.
 
 ### 스레드 생성
+
 #### 1. 인스턴스 생성
+
 ```java
 Thread thread = new Thread(new Runnable() {
     @Override
@@ -27,6 +30,7 @@ Thread 객체로 새로운 인스턴스를 생성하는 간단한 방법이다.\
 람다를 활용하여 더 간단하게 표현할 수도 있다.
 
 #### 2. Thread 클래스 확장(상속)
+
 ```java
 class NewThread extends Thread {
     @Override
@@ -38,8 +42,6 @@ class NewThread extends Thread {
 
 이 경우 this로 스레드 관련 데이터와 메서드에 접근할 수 있다.\
 객체지향의 다형성을 활용할 수 있는 방법이다.
-
-이 외에도 Runnable 인터페이스를 상속하여 Thread 생성 시 생성자의 매개변수로 넣어주는 방법이 있는데, 이 경우 확장이 더욱 용이해진다.
 
 ### 기본 명령어
 
@@ -53,22 +55,26 @@ thread.setPriority(int priority)\
 스레드의 우선 순위를 설정한다.\
 Thread.MAX_PRIORITY 같은 상수로 관리해줄 수도 있다.
 
-thread.setUncaughtExceptionHandler(UncaughtExceptionHandler u)
+thread.setUncaughtExceptionHandler(UncaughtExceptionHandler u)\
+스레드에 예외 핸들러를 지정한다.
+
+Thread.setDefaultUncaughtExceptionHandler(...)\
+모든 스레드에 공통 핸들러를 지정한다.
 
 ```java
-thread.setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-    @Override
-    public void uncaughtException(Thread t, Throwable e) {
-        // 에러 처리 내용
-    }
-})
+thread.setUncaughtExceptionHandler((t, e) -> {
+    System.out.println(t.getName() + "에서 예외 발생: " + e.getMessage());
+    // 로그 기록, 자원 정리 등
+});
 ```
-에러가 발생하면 전체 스레드가 중지될 수 있으므로, 전체 스레드에 해당하는 예외 핸들러를 지정한다.
+
+스레드 안에서 잡히지 않은 예외가 발생하면 해당 스레드가 종료되며, 종료 직전 지정한 핸들러가 호출된다.
 
 Thread.sleep(long millis)\
 현재 스레드를 설정해놓은 시간동안 스케줄링에서 제외한다.
 
 ### 기타
+
 ```java
 List<Thread> threads = new ArrayList<>();
 for (Thread thread : threads) {
