@@ -27,8 +27,17 @@ export const categories: readonly CategoryInfo[] = [
     label: '개발 글',
     subcategories: [
       { subcategory: 'java', label: 'Java' },
+      { subcategory: 'javascript', label: 'JavaScript' },
       { subcategory: 'typescript', label: 'TypeScript' },
       { subcategory: 'cicd', label: 'CI/CD' },
+      { subcategory: 'algorithm', label: '알고리즘' },
+      { subcategory: 'cs', label: 'CS' },
+      { subcategory: 'linux', label: 'Linux' },
+      { subcategory: 'docker', label: 'Docker' },
+      { subcategory: 'project', label: '프로젝트 개발기' },
+      { subcategory: 'etc', label: '기타' },
+      { subcategory: 'blog', label: '블로그' },
+      { subcategory: 'diary', label: '회고' },
     ],
   },
   {
@@ -36,8 +45,9 @@ export const categories: readonly CategoryInfo[] = [
     label: '게임 글',
     subcategories: [
       { subcategory: 'playstation', label: 'PlayStation' },
-      { subcategory: 'switch', label: 'Nintendo Switch' },
-      { subcategory: 'steam', label: 'Steam' },
+      { subcategory: 'nintendo', label: 'Nintendo' },
+      { subcategory: 'pc', label: 'PC/Steam' },
+      { subcategory: 'others', label: 'Others' },
     ],
   },
 ];
