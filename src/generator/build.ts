@@ -16,6 +16,7 @@ import { renderPostPage } from '../templates/post.js';
 import { renderSearchPage } from '../templates/search.js';
 import { renderTagPage } from '../templates/tag.js';
 import { checkCategoryFolder, createCategoryCounts } from './categories.js';
+import { findLargeImages, formatKilobytes } from './images.js';
 import { loadPosts } from './loader.js';
 import { parsePost } from './parser.js';
 import { sortPosts, type BuildPost } from './posts.js';
@@ -230,6 +231,11 @@ async function main(): Promise<void> {
   await mkdir('dist/assets', { recursive: true });
   await copyFile('src/styles/main.css', 'dist/assets/main.css');
   await cp('public', 'dist', { recursive: true });
+  for (const image of await findLargeImages('public')) {
+    console.warn(
+      `Warning: large image ${image.filePath} (${formatKilobytes(image.size)})`,
+    );
+  }
 
   const searchIndex = createSearchIndex(parsedPosts);
   const searchJson = JSON.stringify(searchIndex, null, 2);
